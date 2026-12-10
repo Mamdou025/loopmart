@@ -1,3 +1,4 @@
+// Sample products, shown when the Loopmart server is not running.
 export const images = [
   {
     id: 1,
@@ -148,53 +149,5 @@ export const images = [
     description: "Ut enim ad minim veniam",
     titre: "caméra pro",
     category: 'electronics',
-  },
-];
-
-export const featuredlist = [images.at(-5), images.at(-4), images.at(-10), images.at(-12)];
-
-export const Panier = [
-  {
-    id: 1,
-    src: "https://images.unsplash.com/photo-1559181567-c3190ca9959b?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=764&q=80",
-    auteur: 'Framboo',
-    montant: 15,
-    profil: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-    description: "turvoluptatem accusantium",
-    titre: "nostrud exercitation",
-    category: 'fruit',
-  },
-  {
-    id: 2,
-    src: "https://images.unsplash.com/photo-1557800636-894a64c1696f?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=765&q=80",
-    auteur: 'Orange',
-    montant: 67,
-    profil: "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=880&q=80",
-    description: "accusantium minim veniam, quis nostrud exercitation ullamco voluptatem accusantium",
-    titre: "doloremque laudantium",
-    category: 'fashion',
-  },
-];
-
-export const Panier2 = [
-  {
-    id: 1,
-    src: "https://images.unsplash.com/photo-1537800534001-f3e01aa1c34c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=880&q=80",
-    auteur: 'Viva',
-    montant: 12,
-    profil: "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-    description: "Lorem ipsum dolor sit amet, cUt enim ad minim veniam",
-    titre: "Lorem",
-    category: 'vintage',
-  },
-  {
-    id: 2,
-    src: "https://images.unsplash.com/photo-1559814048-149b70765d47?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-    auteur: 'Milo',
-    montant: 300,
-    profil: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-    description: "in voluptate velit esse cillum dolore eu fugiat nulla",
-    titre: "secondelem",
-    category: 'photography',
   },
 ];

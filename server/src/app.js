@@ -23,6 +23,29 @@ function createApp(db) {
     res.json(db.prepare('SELECT * FROM products ORDER BY id').all());
   });
 
+  // Add a product (the "Sell" page). Prices arrive in cents.
+  app.post('/products', (req, res) => {
+    const b = req.body || {};
+    const title = typeof b.title === 'string' ? b.title.trim() : '';
+    const price = Number(b.price_cents);
+    const stock = Number(b.stock);
+    if (!title) return res.status(400).json({ error: 'bad_request', message: 'title is required' });
+    if (!Number.isInteger(price) || price < 0) {
+      return res.status(400).json({ error: 'bad_request', message: 'price_cents must be a whole number of 0 or more' });
+    }
+    if (!Number.isInteger(stock) || stock < 0) {
+      return res.status(400).json({ error: 'bad_request', message: 'stock must be a whole number of 0 or more' });
+    }
+    const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+    const { lastInsertRowid } = db
+      .prepare(
+        `INSERT INTO products (title, description, price_cents, category, image_url, seller, seller_avatar, stock)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(title, text(b.description), price, text(b.category), text(b.image_url), text(b.seller), text(b.seller_avatar), stock);
+    res.status(201).json(db.prepare('SELECT * FROM products WHERE id = ?').get(lastInsertRowid));
+  });
+
   // Place an order: { customerName: "Awa", items: [{ productId: 11, qty: 1 }] }
   app.post('/orders', (req, res) => {
     res.status(201).json(orders.placeOrder(req.body));

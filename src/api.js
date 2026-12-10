@@ -42,3 +42,24 @@ export async function placeOrder(customerName, cart) {
   if (res.ok) return { ok: true, order: body };
   return { ok: false, message: body.message || `Could not place the order (error ${res.status})` };
 }
+
+// Adds a product (the "Sell" page). Returns { ok: true, product } or { ok: false, message }.
+export async function createProduct(form) {
+  const res = await fetch(`${API}/products`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: form.titre,
+      description: form.description,
+      price_cents: Math.round(Number(form.montant) * 100),
+      category: form.category.trim().toLowerCase(),
+      image_url: form.src,
+      seller: form.auteur,
+      seller_avatar: form.profil,
+      stock: Number(form.stock),
+    }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (res.ok) return { ok: true, product: toShopProduct(body) };
+  return { ok: false, message: body.message || `Could not save the product (error ${res.status})` };
+}
