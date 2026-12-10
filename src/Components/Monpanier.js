@@ -2,6 +2,7 @@ import React from "react";
 import { Modal } from "./Modal";
 import { Entete } from './Entetes';
 import "../Css-files/MonPanier.css";
+import { placeOrder } from "../api";
 
 function sendCartToWhatsApp(cart) {
   const orderMessage = cart
@@ -12,6 +13,32 @@ function sendCartToWhatsApp(cart) {
 }
 
 export class Pagepanier extends React.Component {
+  state = { customerName: '', sending: false, message: null, error: null };
+
+  // Sends the cart to the server. The server checks stock and saves the order
+  // in one go; if something sold out meanwhile, it says so and nothing is taken.
+  handlePlaceOrder = async () => {
+    const { cart } = this.props;
+    const customerName = this.state.customerName.trim();
+    if (!customerName) return this.setState({ error: 'Please enter your name', message: null });
+    if (cart.length === 0) return this.setState({ error: 'Your cart is empty', message: null });
+
+    this.setState({ sending: true, error: null, message: null });
+    try {
+      const result = await placeOrder(customerName, cart);
+      if (result.ok) {
+        this.setState({ message: `Order #${result.order.id} placed. Thank you, ${customerName}!`, customerName: '' });
+        this.props.onOrderPlaced && this.props.onOrderPlaced();
+      } else {
+        this.setState({ error: result.message });
+      }
+    } catch (e) {
+      this.setState({ error: 'Could not reach the shop server. Please try again.' });
+    } finally {
+      this.setState({ sending: false });
+    }
+  };
+
   render() {
     const subtotal = this.props.cart.reduce(
       (sum, item) => sum + item.montant * item.qty,
@@ -62,7 +89,22 @@ export class Pagepanier extends React.Component {
                   </div>
                 </div>
                 <div className="summary-checkout">
-                  <button className="checkout-cta btn btn-primary gradcolor mb-2">Go to Secure Checkout</button>
+                  <input
+                    type="text"
+                    className="form-control mb-2"
+                    placeholder="Your name"
+                    value={this.state.customerName}
+                    onChange={(e) => this.setState({ customerName: e.target.value })}
+                  />
+                  <button
+                    className="checkout-cta btn btn-primary gradcolor mb-2"
+                    onClick={this.handlePlaceOrder}
+                    disabled={this.state.sending}
+                  >
+                    {this.state.sending ? 'Placing order…' : 'Place order'}
+                  </button>
+                  {this.state.message && <div className="alert alert-success py-2">{this.state.message}</div>}
+                  {this.state.error && <div className="alert alert-danger py-2">{this.state.error}</div>}
                   <button className="checkout-cta btn btn-primary gradcolor" onClick={() => sendCartToWhatsApp(this.props.cart)}>
                     Order via WhatsApp
                   </button>

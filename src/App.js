@@ -25,6 +25,7 @@ import './Css-files/Navbar.css'
 import './Css-files/MonPanier.css'
 
 import { images } from './data/images';
+import { fetchProducts } from './api';
 export const Styles = { carteproduit:["carteproduit","carteproduit2","carteproduit3","carteproduit4"], rectangle:["rectangle","rectangle2","rectangle3","rectangle4"],background:["green","blue","yellow","red"] };
 
 
@@ -43,41 +44,18 @@ class App extends React.Component {
   }
 
 
-// Replace your existing componentDidMount with this:
+componentDidMount() {
+  this.loadProducts();
+}
 
-async componentDidMount() {
+// Products and their stock come from the Loopmart server (server/ folder).
+// If it is not running, the old sample data is shown instead (without stock).
+loadProducts = async () => {
   try {
-    const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
-    const supabaseKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
-    
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Missing Supabase credentials');
-    }
-
-    const response = await fetch(`${supabaseUrl}/rest/v1/produits`, {
-      method: 'GET',
-      headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const dataWithIds = data.map((p, idx) => ({
-      ...p,
-      id: p.id || `${p.src || ''}-${p.titre || idx}`
-    }));
-    this.setState({ produits: dataWithIds });
-    console.log('✅ Products loaded from Supabase:', dataWithIds.length, 'items');
-    
+    const produits = await fetchProducts();
+    this.setState({ produits });
   } catch (error) {
-    console.log('❌ Error:', error);
-    // Use your sample data as fallback, ensure each item has an id
+    console.log('Loopmart server not reachable, showing sample data:', error.message);
     const localData = images.map((p, idx) => ({
       ...p,
       id: p.id || `${p.src || ''}-${p.titre || idx}`
@@ -86,10 +64,21 @@ async componentDidMount() {
   }
 }
 
+// Called by the cart page once the server has saved the order.
+onOrderPlaced = () => {
+  this.setState({ cart: [] });
+  this.loadProducts(); // refresh the stock numbers
+}
+
   Addproduct = (img) => {
     const productId = img.id || `${img.src}-${img.titre}`;
     const kart = [...this.state.cart];
     const index = kart.findIndex((object) => object.id === productId);
+    const inCart = index === -1 ? 0 : kart[index].qty;
+    if (img.stock !== undefined && inCart >= img.stock) {
+      alert(img.stock === 0 ? `"${img.titre}" is sold out` : `Only ${img.stock} left of "${img.titre}"`);
+      return;
+    }
     if (index === -1) {
       kart.push({ ...img, id: productId, qty: 1 });
     } else {
@@ -143,6 +132,7 @@ async componentDidMount() {
                   cart={this.state.cart}
                   Addproduct={this.Addproduct}
                   AddtoCollection={this.AddtoCollection}
+                  onOrderPlaced={this.onOrderPlaced}
                 />
               }
             />

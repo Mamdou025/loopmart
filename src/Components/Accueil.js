@@ -32,6 +32,7 @@ export class Mycart extends React.Component{
             description={img.description}
             titre={img.titre}
             category={img.category}
+            stock={img.stock}
             key={`clef${img.montant}`+`${img.profil}`+`${img.description}${img.src}`}
           />
          </div>

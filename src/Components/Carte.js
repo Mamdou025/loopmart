@@ -17,6 +17,14 @@ export const handleWhatsApp = (item) => {
 
 
 
+// Shows how many are left. Nothing is shown when stock is unknown (sample data).
+export const StockBadge = ({ stock }) => {
+  if (stock === undefined || stock === null) return null;
+  if (stock === 0) return <span className="badge bg-secondary ms-2">Sold out</span>;
+  if (stock <= 3) return <span className="badge bg-warning text-dark ms-2">Only {stock} left</span>;
+  return <span className="badge bg-light text-dark ms-2">{stock} in stock</span>;
+};
+
 export class Seller extends React.Component{
 
 
@@ -60,6 +68,7 @@ export class Seller extends React.Component{
       <p className="text-sm-center">{this.props.titre}</p>
 
            <span className="align-middle font-weight-bold ">{this.props.montant + "$"}</span>
+           <StockBadge stock={this.props.stock} />
         <div className="sellerinfo">
           <img  className="profil" src={this.props.profil} />
         </div>
@@ -173,6 +182,7 @@ export class Seller extends React.Component{
         auteur={this.props.auteur}
         profil={this.props.profil}
         description={this.props.description}
+        stock={this.props.stock}
       />
 
       <Modal
